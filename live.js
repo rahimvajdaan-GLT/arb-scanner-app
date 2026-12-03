@@ -401,9 +401,18 @@ function configureAutoRefresh() {
   }
 }
 
+function syncBookPresets() {
+  const value = liveEls.books.value.trim().toLowerCase();
+  document.querySelectorAll('[data-book]').forEach(btn => {
+    const selected = btn.dataset.book === value;
+    btn.setAttribute('aria-pressed', String(selected));
+    btn.classList.toggle('active', selected && value !== '');
+  });
+}
+
 function setBookPreset(value) {
   liveEls.books.value = value;
-  document.querySelectorAll('[data-book]').forEach(btn => btn.classList.toggle('active', value && btn.dataset.book === value));
+  syncBookPresets();
   renderCached();
   window.dispatchEvent(new CustomEvent('arb:book-filter'));
 }
@@ -434,12 +443,13 @@ if (liveEls.oddsApi) liveEls.oddsApi.addEventListener('change', ()=>{
   liveEls.message.textContent=liveEls.oddsApi.checked?'Choose a supported sport and scan once. The Odds API requires its own server-side free key.':'The Odds API extra feed disabled.';
 });
 liveEls.stake.addEventListener('input', renderCached);
-liveEls.books.addEventListener('input', ()=>{renderCached();window.dispatchEvent(new CustomEvent('arb:book-filter'))});
+liveEls.books.addEventListener('input', ()=>{syncBookPresets();renderCached();window.dispatchEvent(new CustomEvent('arb:book-filter'))});
 liveEls.sport.addEventListener('change', scanLive);
 liveEls.market.addEventListener('change', scanLive);
 liveEls.stake.addEventListener('keydown', e => { if (e.key === 'Enter') scanLive(); });
 liveEls.books.addEventListener('keydown', e => { if (e.key === 'Enter') renderCached(); });
 document.querySelectorAll('[data-book]').forEach(btn => btn.addEventListener('click', () => setBookPreset(btn.dataset.book)));
 
+syncBookPresets();
 setInterval(renderCached, 30000);
 loadSportsCatalog();
