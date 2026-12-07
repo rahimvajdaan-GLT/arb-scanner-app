@@ -8,6 +8,12 @@ const vm=require('node:vm');
 // No request can reach a server, including the quota-consuming scan endpoint.
 function scanner(){
  const elements=new Map(),requests=[],events=[];
+ const presets=['pointsbet','neds',''].map(book=>({
+  dataset:{book},listeners:{},attributes:{},
+  classList:{toggle(){}},
+  addEventListener(type,listener){this.listeners[type]=listener},
+  setAttribute(name,value){this.attributes[name]=value}
+ }));
  const document={
   getElementById(id){
    if(!elements.has(id))elements.set(id,{
@@ -17,7 +23,7 @@ function scanner(){
    });
    return elements.get(id);
   },
-  querySelectorAll(){return []}
+  querySelectorAll(selector){return selector==='[data-book]'?presets:[]}
  };
  const context={document,URLSearchParams,AbortController,
   setInterval(){return 1},clearInterval(){},
@@ -30,7 +36,7 @@ function scanner(){
   }
  };
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../live.js'),'utf8'),context,{filename:'live.js'});
- return {get:id=>document.getElementById(id),requests,events,
+ return {get:id=>document.getElementById(id),requests,events,presets,
   scan:()=>document.getElementById('scanLiveBtn').listeners.click(),
   respond(body,ok=true){requests.at(-1).resolve({ok,headers:{get:()=> 'application/json'},json:async()=>body})}
  };
@@ -108,4 +114,22 @@ test('mocked scan failure clears loading and metrics, escapes errors and permits
  assert.doesNotMatch(ui.get('liveResults').innerHTML,/error-panel/);
  assert.equal(ui.get('metricCount').textContent,'0');
  assert.equal(ui.requests.length,2);
+});
+
+test('bookmaker presets expose the selection after clicking and typing',()=>{
+ const ui=scanner();
+ const pressed=()=>ui.presets.map(preset=>preset.attributes['aria-pressed']);
+ assert.deepEqual(pressed(),['false','false','true']);
+ ui.presets[0].listeners.click();
+ assert.deepEqual(pressed(),['true','false','false']);
+ const books=ui.get('liveBooks');
+ books.value=' NEDS ';
+ books.listeners.input();
+ assert.deepEqual(pressed(),['false','true','false']);
+ books.value='neds,pointsbet';
+ books.listeners.input();
+ assert.deepEqual(pressed(),['false','false','false']);
+ ui.presets[2].listeners.click();
+ assert.deepEqual(pressed(),['false','false','true']);
+ assert.equal(ui.requests.length,0);
 });

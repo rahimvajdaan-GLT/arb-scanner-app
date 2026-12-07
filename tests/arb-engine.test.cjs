@@ -121,7 +121,7 @@ test('frontend invalidates old quotes and refreshes the versioned script',()=>{
  assert.match(front,/MAX_QUOTE_AGE_MS = 2 \* 60 \* 1000/);
  assert.match(front,/latestEvents = \[\];/);
  assert.match(html,/arb:scan-expired/);
- assert.match(html,/live\.js\?v=47/);
+ assert.match(html,/live\.js\?v=48/);
 });
 
 test('nested Entain event cards with decimal numeric odds yield two valid selections',()=>{
@@ -188,7 +188,7 @@ test('extra feed only runs on user opt-in; auto refresh cannot drain free quota'
  assert.match(front,/include_krok/);
  assert.match(front,/if \(liveEls\.extraFeed\.checked\) \{/);
  assert.match(front,/liveEls\.autoRefresh\.checked = false/);
- assert.match(page,/live\.js\?v=47/);
+ assert.match(page,/live\.js\?v=48/);
 });
 
 test('exclude exchange prices until commission and liquidity are modeled',()=>{
@@ -233,7 +233,7 @@ test('The Odds API optional source is manual, with no upfront call or public key
  assert.match(front,/include_odds_api/);
  assert.match(front,/liveEls\.oddsApi\.checked/);
  assert.match(page,/id="liveOddsApi"/);
- assert.match(page,/live\.js\?v=47/);
+ assert.match(page,/live\.js\?v=48/);
 });
 
 test('bookmaker fixture sample moves through different events between 15-minute windows',()=>{
@@ -350,7 +350,7 @@ test('no loss figures or one-bookmaker cards are shown in the user-facing scan b
  assert.doesNotMatch(html,/id="comparisonRows"/);
  assert.match(html,/id="scanCoverageText"/);
  assert.match(html,/id="feedDetails"/);
- assert.match(html,/live\.js\?v=47/);
+ assert.match(html,/live\.js\?v=48/);
 });
 
 test('manual wide mode is opt-in and cannot silently exhaust API credits',()=>{
