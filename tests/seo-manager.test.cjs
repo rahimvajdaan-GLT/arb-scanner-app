@@ -110,3 +110,9 @@ test('404 recovery navigation identifies Top Notch Arb and retains working desti
   assert.ok(fs.existsSync(path.join(__dirname,'..',page)),page+' recovery destination exists');
  }
 });
+
+test('homepage keyboard navigation starts with a skip link to the focusable main landmark',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ assert.match(html,/<body>\s*<a class="site-skip-link" href="#main-content">Skip to main content<\/a>\s*<header\b/);
+ assert.match(html,/<main id="main-content" tabindex="-1">/);
+});
