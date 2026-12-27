@@ -49,6 +49,13 @@ test('scanner provides a keyboard skip link to focusable main content',()=>{
  assert.match(html,/\.scanner-skip-link:focus\{[^}]*transform:translateY\(0\);outline:3px solid #315fd8/);
  assert.match(html,/#scannerContent\{scroll-margin-top:100px\}/);
 });
+test('scanner sidebar links directly to focusable scan settings',()=>{
+ const html=read('scanner.html');
+ assert.match(html,/<nav class="nav" aria-label="Scanner sections"><a class="nav-item active" href="#liveScanner"><span aria-hidden="true">◎<\/span> Live Scanner<\/a><\/nav>/);
+ assert.match(html,/<section class="card scanner-card" id="liveScanner" tabindex="-1">/);
+ assert.equal((html.match(/id="liveScanner"/g)||[]).length,1);
+ assert.match(html,/#liveScanner\{scroll-margin-top:100px\}/);
+});
 test('market selectors are honest about supported markets',()=>{
  const html=read('scanner.html');
  assert.match(html,/<option value="spreads" disabled>/);
