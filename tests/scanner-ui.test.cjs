@@ -133,3 +133,12 @@ test('bookmaker presets expose the selection after clicking and typing',()=>{
  assert.deepEqual(pressed(),['false','false','true']);
  assert.equal(ui.requests.length,0);
 });
+
+test('Quick Books buttons belong to a named accessibility group',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../scanner.html'),'utf8');
+ const group=html.match(/<div\b(?=[^>]*role="group")(?=[^>]*aria-label="Quick bookmaker filters")[^>]*>([\s\S]*?)<\/div>/);
+ assert.ok(group,'Expected a named Quick Books group');
+ const presets=html.match(/<button\b[^>]*data-book="[^"]*"/g);
+ assert.ok(presets?.length);
+ for(const preset of presets)assert.ok(group[1].includes(preset));
+});
