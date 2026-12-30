@@ -116,3 +116,9 @@ test('homepage keyboard navigation starts with a skip link to the focusable main
  assert.match(html,/<body>\s*<a class="site-skip-link" href="#main-content">Skip to main content<\/a>\s*<header\b/);
  assert.match(html,/<main id="main-content" tabindex="-1">/);
 });
+
+test('scanner primary navigation identifies the current page',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','scanner.html'),'utf8');
+ const nav=html.match(/<nav class="site-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+ assert.match(nav,/<a\b(?=[^>]*href="\/scanner\.html")(?=[^>]*aria-current="page")[^>]*>/);
+});
